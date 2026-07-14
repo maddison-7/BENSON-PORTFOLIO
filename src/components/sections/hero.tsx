@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowDown, Download, Mail, MessageCircle } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
@@ -7,8 +8,16 @@ import { ParticleField } from "@/components/ui/particle-field";
 import { TypingText } from "@/components/ui/typing-text";
 import { MagneticButton } from "@/components/ui/magnetic-button";
 import { profile } from "@/lib/data";
+import { useLanguage } from "@/lib/i18n/language-context";
+
+const HeroScene = dynamic(() => import("@/components/ui/hero-scene").then((m) => m.HeroScene), {
+  ssr: false,
+});
 
 export function Hero() {
+  const { t } = useLanguage();
+  const roles = profile.roleIds.map((id) => t.hero.roles[id]);
+
   return (
     <section
       id="hero"
@@ -20,6 +29,9 @@ export function Hero() {
       <div className="pointer-events-none absolute -left-20 top-1/3 h-72 w-72 rounded-full bg-accent/20 blur-[100px]" />
 
       <ParticleField />
+      <div className="pointer-events-none absolute inset-0 hidden md:block">
+        <HeroScene />
+      </div>
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
         <motion.p
@@ -48,7 +60,7 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.25 }}
           className="mt-6 flex h-8 items-center justify-center font-mono text-lg text-muted sm:text-xl"
         >
-          <TypingText words={profile.roles} />
+          <TypingText words={roles} />
         </motion.div>
 
         <motion.p
@@ -57,7 +69,7 @@ export function Hero() {
           transition={{ duration: 0.7, delay: 0.35 }}
           className="mx-auto mt-6 max-w-2xl text-balance text-muted"
         >
-          {profile.summary}
+          {t.hero.summary}
         </motion.p>
 
         <motion.div
@@ -70,20 +82,20 @@ export function Hero() {
             href="#contact"
             className="bg-primary text-white shadow-[0_0_30px_-8px_var(--color-primary)] hover:shadow-[0_0_40px_-6px_var(--color-primary)]"
           >
-            Hire Me
+            {t.hero.hireMe}
           </MagneticButton>
           <MagneticButton
             href="#projects"
             className="border border-card-border bg-card hover:border-primary/50"
           >
-            View Projects
+            {t.hero.viewProjects}
           </MagneticButton>
           <MagneticButton
             href={profile.resumeUrl}
             className="border border-card-border bg-card hover:border-primary/50"
           >
             <Download size={16} />
-            Download CV
+            {t.hero.downloadCv}
           </MagneticButton>
         </motion.div>
 

@@ -1,8 +1,12 @@
+"use client";
+
 import { Mail, MessageCircle } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { profile } from "@/lib/data";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="border-t border-card-border px-4 py-10">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 text-center">
@@ -37,7 +41,7 @@ export function Footer() {
           </a>
         </div>
         <p className="text-xs text-muted">
-          © {new Date().getFullYear()} {profile.name}. Built with Next.js & Tailwind CSS.
+          © {new Date().getFullYear()} {profile.name}. {t.footer.builtWith}
         </p>
       </div>
     </footer>

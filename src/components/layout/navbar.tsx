@@ -5,9 +5,12 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { navLinks, profile } from "@/lib/data";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageToggle } from "./language-toggle";
+import { useLanguage } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
+  const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -46,18 +49,19 @@ export function Navbar() {
               href={link.href}
               className="text-sm text-muted transition-colors hover:text-foreground"
             >
-              {link.label}
+              {t.nav[link.id as keyof typeof t.nav]}
             </a>
           ))}
         </div>
 
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           <ThemeToggle />
           <a
             href="#contact"
             className="hidden rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white transition-transform hover:scale-105 sm:block"
           >
-            Hire Me
+            {t.nav.hireMe}
           </a>
           <button
             type="button"
@@ -83,7 +87,7 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-card hover:text-foreground"
             >
-              {link.label}
+              {t.nav[link.id as keyof typeof t.nav]}
             </a>
           ))}
         </motion.div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -10,19 +10,26 @@ import { FaGithub } from "react-icons/fa";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { profile } from "@/lib/data";
+import { useLanguage } from "@/lib/i18n/language-context";
 
-const contactSchema = z.object({
-  name: z.string().min(2, "Please enter your name"),
-  email: z.string().email("Please enter a valid email"),
-  message: z.string().min(10, "Message should be at least 10 characters"),
-});
-
-type ContactForm = z.infer<typeof contactSchema>;
+type ContactForm = { name: string; email: string; message: string };
 
 type SubmitState = "idle" | "loading" | "success" | "error";
 
 export function Contact() {
+  const { t } = useLanguage();
   const [state, setState] = useState<SubmitState>("idle");
+
+  const contactSchema = useMemo(
+    () =>
+      z.object({
+        name: z.string().min(2, t.contact.validation.name),
+        email: z.string().email(t.contact.validation.email),
+        message: z.string().min(10, t.contact.validation.message),
+      }),
+    [t]
+  );
+
   const {
     register,
     handleSubmit,
@@ -61,9 +68,9 @@ export function Contact() {
     <section id="contact" className="relative px-4 py-28">
       <div className="mx-auto max-w-4xl">
         <SectionHeading
-          eyebrow="Contact"
-          title="Let's build something together"
-          description="Open to internships, freelance work, and collaboration opportunities."
+          eyebrow={t.contact.eyebrow}
+          title={t.contact.title}
+          description={t.contact.description}
         />
 
         <div className="grid gap-8 md:grid-cols-5">
@@ -105,7 +112,7 @@ export function Contact() {
               <div>
                 <input
                   {...register("name")}
-                  placeholder="Your name"
+                  placeholder={t.contact.namePlaceholder}
                   className="w-full rounded-xl border border-card-border bg-background/40 px-4 py-3 text-sm outline-none transition-colors focus:border-primary"
                 />
                 {errors.name && (
@@ -116,7 +123,7 @@ export function Contact() {
               <div>
                 <input
                   {...register("email")}
-                  placeholder="Your email"
+                  placeholder={t.contact.emailPlaceholder}
                   className="w-full rounded-xl border border-card-border bg-background/40 px-4 py-3 text-sm outline-none transition-colors focus:border-primary"
                 />
                 {errors.email && (
@@ -127,7 +134,7 @@ export function Contact() {
               <div>
                 <textarea
                   {...register("message")}
-                  placeholder="Your message"
+                  placeholder={t.contact.messagePlaceholder}
                   rows={5}
                   className="w-full resize-none rounded-xl border border-card-border bg-background/40 px-4 py-3 text-sm outline-none transition-colors focus:border-primary"
                 />
@@ -146,15 +153,15 @@ export function Contact() {
                 ) : (
                   <Send size={16} />
                 )}
-                Send Message
+                {state === "loading" ? t.contact.sending : t.contact.send}
               </button>
 
               {state === "success" && (
-                <p className="text-sm text-success">Message sent — I&apos;ll get back to you soon.</p>
+                <p className="text-sm text-success">{t.contact.success}</p>
               )}
               {state === "error" && (
                 <p className="text-sm text-red-400">
-                  Something went wrong. Please email me directly at {profile.email}.
+                  {t.contact.error} {profile.email}.
                 </p>
               )}
             </form>
